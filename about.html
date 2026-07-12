@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}FelinScan — Tentang{% endblock %}
+{% block content %}
+
+<section style="padding-top:56px; padding-bottom:40px;">
+  <div class="container">
+    <span class="eyebrow">Tentang FelinScan</span>
+    <h1 style="font-size:clamp(2rem,4vw,2.8rem); max-width:20ch;">Object detection untuk skrining awal kulit kucing.</h1>
+    <p class="lede">
+      FelinScan dibangun di atas arsitektur <strong>YOLOv8 (You Only Look Once v8)</strong>,
+      sebuah model deteksi objek satu-tahap yang mampu mengenali lokasi dan jenis
+      kelainan kulit langsung dari satu kali proses inferensi gambar.
+    </p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    <div class="grid-2">
+      <div>
+        <span class="eyebrow">Alur kerja model</span>
+        <h2>Dari piksel ke diagnosis awal.</h2>
+      </div>
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="idx">1</div>
+          <div><h4>Praproses gambar</h4><p>Foto yang diunggah diubah ukurannya menjadi 640×640 piksel dan dinormalisasi agar sesuai dengan format input model.</p></div>
+        </div>
+        <div class="pipeline-step">
+          <div class="idx">2</div>
+          <div><h4>Ekstraksi fitur</h4><p>Backbone konvolusi YOLOv8 mengekstrak pola tekstur, warna, dan bentuk dari area kulit dan bulu kucing di dalam gambar.</p></div>
+        </div>
+        <div class="pipeline-step">
+          <div class="idx">3</div>
+          <div><h4>Deteksi & klasifikasi</h4><p>Model memprediksi kotak pembatas (bounding box) di sekitar area mencurigakan, lalu mengklasifikasikannya ke salah satu dari 6 kelas penyakit.</p></div>
+        </div>
+        <div class="pipeline-step">
+          <div class="idx">4</div>
+          <div><h4>Penyaringan keyakinan</h4><p>Hanya deteksi dengan skor keyakinan di atas ambang batas yang dipilih pengguna yang ditampilkan sebagai hasil akhir.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Spesifikasi model</span>
+      <h2>Detail teknis di balik best.pt</h2>
+    </div>
+    <div class="model-specs">
+      <div class="spec-item"><div class="k">Arsitektur</div><div class="v">YOLOv8 · Detect</div></div>
+      <div class="spec-item"><div class="k">Resolusi input</div><div class="v">640 × 640 px</div></div>
+      <div class="spec-item"><div class="k">Jumlah kelas</div><div class="v">6 kondisi kulit</div></div>
+      <div class="spec-item"><div class="k">Jenis keluaran</div><div class="v">Bounding box + skor</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Basis pengetahuan</span>
+      <h2>Enam kondisi kulit kucing secara lengkap.</h2>
+      <p class="lede">Klik "Perawatan awal" pada tiap kartu untuk melihat langkah yang disarankan.</p>
+    </div>
+    <div class="disease-grid">
+      {% for key in order %}
+      {% set d = diseases[key] %}
+      <div class="disease-card">
+        <div class="top-row">
+          <div class="icon-badge" style="margin-bottom:0;">{% include 'icons/' ~ d.icon ~ '.svg' %}</div>
+          <span class="severity-pill {{ 'high' if d.severity == 'tinggi' else ('med' if 'sedang' in d.severity else '') }}">{{ d.severity }}</span>
+        </div>
+        <h4>{{ d.label }}</h4>
+        <span class="aka">{{ d.aka }}</span>
+        <p style="color:var(--ink-soft); font-size:0.9rem; margin-bottom:10px;">{{ d.description }}</p>
+        <span class="eyebrow" style="font-size:0.65rem;">Gejala umum</span>
+        <ul style="margin-top:8px;">
+          {% for s in d.symptoms %}<li>{{ s }}</li>{% endfor %}
+        </ul>
+        <details>
+          <summary>Perawatan awal</summary>
+          <ul class="care-list">
+            {% for c in d.care %}<li>{{ c }}</li>{% endfor %}
+          </ul>
+        </details>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="disclaimer">
+      <strong>Catatan penting:</strong> FelinScan adalah alat bantu skrining awal berbasis
+      citra dan tidak menggantikan pemeriksaan serta diagnosis oleh dokter hewan.
+      Hasil deteksi dapat dipengaruhi oleh kualitas foto, pencahayaan, dan sudut
+      pengambilan gambar. Selalu konsultasikan kondisi kucing Anda ke dokter hewan
+      untuk diagnosis dan penanganan yang tepat.
+    </div>
+  </div>
+</section>
+
+{% endblock %}

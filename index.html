@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}FelinScan — Beranda{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <div>
+      <span class="eyebrow">Deteksi objek &middot; YOLOv8</span>
+      <h1>Kenali masalah kulit kucing Anda <em>sebelum</em> jadi lebih serius.</h1>
+      <p class="lede">
+        FelinScan membaca foto kulit atau bulu kucing dan menandai area yang
+        menunjukkan indikasi demodicosis, dermatitis, alergi kutu, jamur, kurap,
+        atau skabies — lengkap dengan tingkat keyakinan model.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ url_for('fitur') }}" class="btn btn-primary">Coba Deteksi Sekarang</a>
+        <a href="{{ url_for('tentang') }}" class="btn btn-ghost">Bagaimana cara kerjanya</a>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b>6</b><span>Kelas Penyakit</span></div>
+        <div class="stat"><b>640px</b><span>Resolusi Input</span></div>
+        <div class="stat"><b>&lt;2s</b><span>Waktu Deteksi</span></div>
+      </div>
+    </div>
+
+    <div class="scan-frame">
+      <svg class="cat-silhouette" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+        <rect width="400" height="500" fill="#294941"/>
+        <g opacity="0.95">
+          <path d="M120 470 C110 400 105 340 130 300 C110 260 108 210 140 175 C120 150 118 120 140 95 C150 78 165 70 178 82 C185 65 205 60 218 78 C232 65 252 70 258 90 C278 118 272 150 252 172 C282 205 282 258 262 296 C286 336 280 398 270 470 Z"
+            fill="#3E6659" stroke="#4C7A6D" stroke-width="2"/>
+          <path d="M140 95 L118 40 L162 88 Z" fill="#3E6659" stroke="#4C7A6D" stroke-width="2"/>
+          <path d="M258 90 L292 32 L238 82 Z" fill="#3E6659" stroke="#4C7A6D" stroke-width="2"/>
+          <path d="M262 296 C300 300 330 330 322 380 C316 415 300 448 316 462" fill="none" stroke="#4C7A6D" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="168" cy="140" r="5" fill="#E1972F"/>
+          <circle cx="228" cy="138" r="5" fill="#E1972F"/>
+        </g>
+      </svg>
+      <div class="grid-overlay"></div>
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
+      <div class="scan-line"></div>
+      <div class="detect-chip"><span class="dot"></span> menganalisis area kulit…</div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Cara kerja</span>
+      <h2>Tiga langkah dari foto ke rekomendasi.</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card step-card">
+        <span class="step-num">01 / UNGGAH</span>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V4M12 4L7 9M12 4l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Unggah foto</h4>
+        <p style="color:var(--ink-soft); margin:0;">Ambil foto area kulit kucing yang tampak bermasalah dengan pencahayaan cukup.</p>
+      </div>
+      <div class="card step-card">
+        <span class="step-num">02 / DETEKSI</span>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M9 9h.01M15 9h.01M9 15c1 1 5 1 6 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <h4>Model YOLOv8 bekerja</h4>
+        <p style="color:var(--ink-soft); margin:0;">Model menandai kotak deteksi pada area yang cocok dengan salah satu dari 6 kelas.</p>
+      </div>
+      <div class="card step-card">
+        <span class="step-num">03 / HASIL</span>
+        <div class="icon-badge">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/></svg>
+        </div>
+        <h4>Baca rekomendasi</h4>
+        <p style="color:var(--ink-soft); margin:0;">Setiap deteksi disertai info gejala, tingkat keparahan, dan langkah perawatan awal.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Kondisi yang dikenali</span>
+      <h2>Enam kondisi kulit yang dapat dideteksi model.</h2>
+      <p class="lede">Ringkasan singkat — buka halaman <a href="{{ url_for('tentang') }}" style="color:var(--pine); text-decoration:underline;">Tentang</a> untuk detail lengkap tiap kondisi.</p>
+    </div>
+    <div class="disease-grid">
+      {% for key in order %}
+      {% set d = diseases[key] %}
+      <div class="disease-card">
+        <div class="top-row">
+          <div class="icon-badge" style="margin-bottom:0;">{% include 'icons/' ~ d.icon ~ '.svg' %}</div>
+          <span class="severity-pill {{ 'high' if d.severity == 'tinggi' else ('med' if 'sedang' in d.severity else '') }}">{{ d.severity }}</span>
+        </div>
+        <h4>{{ d.label }}</h4>
+        <span class="aka">{{ d.aka }}</span>
+        <p style="color:var(--ink-soft); font-size:0.9rem; margin:0;">{{ d.description }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container" style="text-align:center;">
+    <h2 style="max-width:600px; margin:0 auto 18px;">Siap memeriksa kondisi kulit kucing Anda?</h2>
+    <p class="lede" style="margin:0 auto 28px;">Prosesnya kurang dari satu menit — cukup satu foto yang jelas.</p>
+    <a href="{{ url_for('fitur') }}" class="btn btn-amber">Buka Fitur Deteksi →</a>
+  </div>
+</section>
+
+{% endblock %}

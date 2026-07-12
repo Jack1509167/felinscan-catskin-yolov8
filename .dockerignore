@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.git/
+.gitignore
+static/uploads/*.jpg
+static/uploads/*.jpeg
+static/uploads/*.png
+static/results/*.jpg
+static/results/*.jpeg
+static/results/*.png
+venv/
+.venv/

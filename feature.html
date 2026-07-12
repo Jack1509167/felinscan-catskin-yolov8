@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}FelinScan — Fitur Deteksi{% endblock %}
+{% block content %}
+
+<section style="padding-top:56px; padding-bottom:24px;">
+  <div class="container">
+    <span class="eyebrow">Fitur</span>
+    <h1 style="font-size:clamp(1.9rem,3.6vw,2.6rem);">Unggah foto, dapatkan hasil deteksi.</h1>
+    <p class="lede">Gunakan foto yang fokus pada area kulit/bulu bermasalah, dengan pencahayaan yang cukup terang untuk hasil terbaik.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash-msg">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+</section>
+
+<section style="padding-top:0;">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <div class="upload-panel">
+
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" id="tab-upload" data-mode="upload">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V4M12 4L7 9M12 4l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Unggah Foto
+          </button>
+          <button type="button" class="mode-tab" id="tab-camera" data-mode="camera">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 8a2 2 0 012-2h1.2a1 1 0 00.9-.55L8.6 4.4A1 1 0 019.5 4h5a1 1 0 01.9.55l.5 1.05a1 1 0 00.9.55H18a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>
+            Kamera Langsung
+          </button>
+        </div>
+
+        <form action="{{ url_for('fitur') }}" method="post" enctype="multipart/form-data" id="upload-form">
+
+          <!-- ==== Mode: Unggah dari perangkat ==== -->
+          <div class="mode-panel" id="panel-upload">
+            <label for="file-input">
+              <div class="dropzone" id="dropzone">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 16V4M12 4L7 9M12 4l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                <div id="dz-label">Klik atau seret foto kucing ke sini</div>
+                <div class="hint">JPG, PNG, atau WEBP &middot; maksimal 16MB</div>
+              </div>
+            </label>
+            <input type="file" name="image" id="file-input" accept=".jpg,.jpeg,.png,.webp,.bmp">
+          </div>
+
+          <!-- ==== Mode: Kamera langsung ==== -->
+          <div class="mode-panel" id="panel-camera" style="display:none;">
+            <div class="camera-box" id="camera-box">
+              <video id="camera-video" autoplay playsinline muted></video>
+              <canvas id="camera-canvas" style="display:none;"></canvas>
+              <div class="camera-placeholder" id="camera-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 8a2 2 0 012-2h1.2a1 1 0 00.9-.55L8.6 4.4A1 1 0 019.5 4h5a1 1 0 01.9.55l.5 1.05a1 1 0 00.9.55H18a2 2 0 012 2v9a2 2 0 01-2 2H6a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12.5" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>
+                <span>Kamera belum aktif</span>
+              </div>
+              <span class="rec-dot" id="rec-dot" style="display:none;"><i></i> LIVE</span>
+            </div>
+            <div class="camera-controls">
+              <button type="button" class="btn btn-ghost" id="btn-start-camera" style="color:#F2E9D8; border-color:rgba(242,233,216,0.35);">Aktifkan Kamera</button>
+              <button type="button" class="btn btn-amber" id="btn-capture" style="display:none;">Ambil Foto</button>
+              <button type="button" class="btn btn-ghost" id="btn-retake" style="display:none; color:#F2E9D8; border-color:rgba(242,233,216,0.35);">Ambil Ulang</button>
+            </div>
+            <p class="camera-hint" id="camera-hint">Butuh izin akses kamera dari browser. Foto tidak dikirim ke mana pun sampai Anda menekan "Jalankan Deteksi".</p>
+          </div>
+
+          <!-- Pratinjau bersama untuk kedua mode -->
+          <div id="preview-wrap">
+            <img id="preview-img" src="" alt="Pratinjau">
+            <div id="preview-name"></div>
+          </div>
+
+          <div class="confidence-row">
+            <label for="confidence">Ambang keyakinan minimum: <span id="conf-value">25%</span></label>
+            <input type="range" id="confidence" name="confidence" min="0.1" max="0.9" step="0.05" value="0.25">
+          </div>
+
+          <button type="submit" class="btn btn-amber" id="submit-btn" style="width:100%; justify-content:center; margin-top:24px;" disabled>
+            Jalankan Deteksi
+          </button>
+        </form>
+      </div>
+
+      <div>
+        <span class="eyebrow">Tips foto</span>
+        <h3 style="font-size:1.3rem;">Agar hasil lebih akurat</h3>
+        <ul style="color:var(--ink-soft); padding-left:20px; line-height:1.8;">
+          <li>Dekatkan kamera ke area kulit yang bermasalah, hindari foto seluruh badan dari jauh.</li>
+          <li>Gunakan pencahayaan alami atau lampu terang, hindari bayangan gelap.</li>
+          <li>Pastikan foto tidak buram — tahan kucing dengan lembut agar tidak bergerak.</li>
+          <li>Satu foto dapat mengandung lebih dari satu area terdeteksi.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="container">
+    {% if result %}
+      <div class="section-head" style="margin-bottom:24px;">
+        <span class="eyebrow">Hasil deteksi</span>
+        <h2>{{ result.count }} area terdeteksi</h2>
+      </div>
+
+      <div class="result-meta">
+        <div><b>{{ result.count }}</b> deteksi</div>
+        <div><b>{{ result.elapsed }}s</b> waktu proses</div>
+        <div><b>640px</b> ukuran input</div>
+        <div><b>{{ result.timestamp }}</b></div>
+      </div>
+
+      <div class="result-images">
+        <figure>
+          <img src="{{ url_for('static', filename=result.input_image) }}" alt="Foto asli">
+          <figcaption>Foto asli</figcaption>
+        </figure>
+        <figure>
+          <img src="{{ url_for('static', filename=result.result_image) }}" alt="Hasil deteksi dengan bounding box">
+          <figcaption>Hasil deteksi (bounding box)</figcaption>
+        </figure>
+      </div>
+
+      {% if result.detections %}
+        {% for det in result.detections %}
+        <div class="detection-item">
+          <div class="head">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="icon-badge" style="margin-bottom:0; width:38px; height:38px;">{% include 'icons/' ~ det.info.icon ~ '.svg' %}</div>
+              <div>
+                <h4 style="margin-bottom:0;">{{ det.label }}</h4>
+                <span class="aka" style="margin-bottom:0;">{{ det.info.aka }}</span>
+              </div>
+            </div>
+            <span class="conf-badge">{{ det.confidence }}% keyakinan</span>
+          </div>
+          <p style="color:var(--ink-soft); margin:14px 0 10px;">{{ det.info.description }}</p>
+          <details>
+            <summary>Lihat gejala &amp; perawatan awal</summary>
+            <div style="margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+              <div>
+                <span class="eyebrow" style="font-size:0.62rem;">Gejala</span>
+                <ul class="care-list">{% for s in det.info.symptoms %}<li>{{ s }}</li>{% endfor %}</ul>
+              </div>
+              <div>
+                <span class="eyebrow" style="font-size:0.62rem;">Perawatan awal</span>
+                <ul class="care-list">{% for c in det.info.care %}<li>{{ c }}</li>{% endfor %}</ul>
+              </div>
+            </div>
+          </details>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/></svg>
+          <p>Tidak ada indikasi penyakit kulit yang terdeteksi pada ambang keyakinan ini. Coba turunkan ambang keyakinan atau unggah foto lain yang lebih jelas.</p>
+        </div>
+      {% endif %}
+
+    {% else %}
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M9 9h.01M15 9h.01M9 15c1 1 5 1 6 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <p>Belum ada foto yang dianalisis. Unggah foto di atas untuk melihat hasil deteksi di sini.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
